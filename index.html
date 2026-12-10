@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技工工程管理記録（香川県技版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 作業台の横に置くストップウォッチと記録帳。静かで実務的。
+   IDEA: 罫線の記録用紙と、大きな経過時間の数字。
+   PICTURE: 動いている工程のカードと、押しやすい工程ボタン。
+   COLOUR and TYPE: 紙の白、墨、手作業の緑、機械まかせの青。BIZ UDPゴシック＋数字は手書き風Klee One。
+   LAYOUT: 上にタブ、1列の記録画面。スマホ片手で押せる大きさ。 */
+:root{color-scheme:light dark;--bg:#f6f5f0;--paper:#fffefa;--ink:#1d2024;--sub:#6a6d70;--rule:#dfe3e6;--green:#2b7a4b;--red:#c62f27;--redbg:#fdecea;--yel:#fff3c4;--yelink:#7a5a00;--blue:#2c5f9e;--bluebg:#e8f0fa}
+@media (prefers-color-scheme:dark){:root{--bg:#191b1a;--paper:#222523;--ink:#e8e6df;--sub:#a3a39c;--rule:#353a37;--green:#6cc391;--red:#ff7a6e;--redbg:#3a2422;--yel:#4a4120;--yelink:#f3d77a;--blue:#8db6ec;--bluebg:#22303f}}
+:root[data-theme=light]{--bg:#f6f5f0;--paper:#fffefa;--ink:#1d2024;--sub:#6a6d70;--rule:#dfe3e6;--green:#2b7a4b;--red:#c62f27;--redbg:#fdecea;--yel:#fff3c4;--yelink:#7a5a00;--blue:#2c5f9e;--bluebg:#e8f0fa}:root[data-theme=dark]{--bg:#191b1a;--paper:#222523;--ink:#e8e6df;--sub:#a3a39c;--rule:#353a37;--green:#6cc391;--red:#ff7a6e;--redbg:#3a2422;--yel:#4a4120;--yelink:#f3d77a;--blue:#8db6ec;--bluebg:#22303f}
+@supports (color:light-dark(#000,#fff)){:root,:root[data-theme]{--bg:light-dark(#f6f5f0,#191b1a);--paper:light-dark(#fffefa,#222523);--ink:light-dark(#1d2024,#e8e6df);--sub:light-dark(#6a6d70,#a3a39c);--rule:light-dark(#dfe3e6,#353a37);--green:light-dark(#2b7a4b,#6cc391);--red:light-dark(#c62f27,#ff7a6e);--redbg:light-dark(#fdecea,#3a2422);--yel:light-dark(#fff3c4,#4a4120);--yelink:light-dark(#7a5a00,#f3d77a);--blue:light-dark(#2c5f9e,#8db6ec);--bluebg:light-dark(#e8f0fa,#22303f)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.hw{font-family:"Klee One","BIZ UDPGothic",serif;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(3vw,12px) 0}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:20px;margin:0;line-height:1.2}
+.st{font-size:13px;color:var(--sub)}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:6px;scrollbar-width:none}
+.tabs a{flex:none;padding:10px 14px;min-height:44px;color:var(--sub);text-decoration:none;border-bottom:3px solid transparent;font-size:15px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--green);font-weight:700}
+main{padding:16px max(3vw,12px) 64px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--paper)}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.warn{color:var(--red);border-color:var(--red)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.note{font-size:13px;color:var(--sub)}
+.empty{color:var(--sub);font-size:14px;padding:10px 0}
+.box{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;margin-bottom:14px}
+.box h2{font-size:17px;margin:0 0 8px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+.f input,.f select,.f textarea{min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);font-size:16px;color:var(--ink)}
+.chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;height:22px;min-height:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tag{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--yel);color:var(--yelink);white-space:nowrap}
+.tag.b{background:var(--bluebg);color:var(--blue)}
+.warnbox{background:var(--yel);color:var(--yelink);padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:12px}
+</style>
+<header class="top">
+  <div class="brand"><h1>技工工程管理記録（香川県技版）</h1><span class="st">ver 1.4</span><a class="st" href="tsukaikata/" style="margin-left:auto;color:var(--blue)">使い方</a><span class="st" id="st"></span></div>
+  <nav class="tabs" id="tabs"><a href="#kiroku">記録</a><a href="#shukei">集計</a><a href="#botan">工程ボタン</a><a href="#kakidashi">書き出し</a></nav>
+</header>
+
+<main>
+<style>
+.run{border:2px solid var(--green);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.run.mac{border-color:var(--blue)}
+.run .el{font-size:38px;line-height:1.1}
+.run .w{font-size:14px;color:var(--sub)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.chips button{min-height:42px;padding:6px 14px;border-radius:21px;border:1px solid var(--rule);background:var(--bg);font-size:15px}
+.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips button.mac{border-color:var(--blue)}
+.go{width:100%;min-height:58px;font-size:19px;margin-top:4px}
+.it2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:9px 2px;border-bottom:1px solid var(--rule);align-items:center;cursor:pointer}
+.it2:hover{background:var(--bg)}
+.it2 .tt{font-size:14px;white-space:nowrap}.it2 .mn{font-size:17px;white-space:nowrap;text-align:right}
+.it2 .s2{font-size:16px}.it2 .m2{font-size:13px;color:var(--sub)}
+.tday{font-size:17px}
+</style>
+<section class="view" id="v-kiroku">
+  <div id="noStore"></div>
+  <div id="runs"></div>
+  <div class="box" style="display:grid;gap:10px">
+    <label class="f">工程（ボタンを押すか入力。入力すると候補が絞られます）<span style="display:flex;gap:8px"><input id="tStep" placeholder="例：ワックスアップ" autocomplete="off" style="flex:1"><button type="button" class="btn" id="tClr" style="flex:none">× 選び直す</button></span></label>
+    <div class="chips" id="tChips"></div>
+    <div class="two"><label class="f">数量（任意）<input type="number" id="tQty" min="0" max="999" inputmode="numeric" placeholder="例：4"></label><label class="f">単位<select id="tUnit"></select></label></div>
+    <label class="f chk"><input type="checkbox" id="tMac">機械まかせ（重合など、手が空く工程）</label>
+    <button class="btn pri go" id="tGo">開始</button>
+    <p class="note" style="margin:0">手作業の工程を「開始」すると、動いている手作業は自動で終わります。機械まかせの工程は、自分で「終了」を押すまで続きます。「4歯」のような数は工程名に入れず、数量の欄へ。</p>
+  </div>
+  <div class="bar"><button class="btn" data-td="-1">← 前日</button><b class="tday" id="tDay"></b><button class="btn" data-td="1">翌日 →</button><button class="btn" data-td="0">今日</button></div>
+  <div id="tList"></div>
+  <p class="note" id="tSum"></p>
+  <p class="note">行をタップすると、工程名・時刻・数量を直したり消したりできます。止め忘れたときもここで直せます。</p>
+</section>
+
+<style>
+.kpi{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 14px}
+.kpi div{font-size:13px;color:var(--sub)}.kpi b{display:block;font-size:26px;color:var(--ink)}
+.sum{border-collapse:collapse;width:100%;min-width:520px;background:var(--paper);font-size:14px}
+.sum th,.sum td{border-bottom:1px solid var(--rule);padding:8px;text-align:left;vertical-align:top}
+.sum th{color:var(--sub);font-weight:400;font-size:12px}
+.sum td.n{text-align:right;white-space:nowrap;font-size:17px}
+.scroll{overflow-x:auto}
+</style>
+<section class="view" id="v-shukei">
+  <div class="two" style="margin-bottom:12px"><label class="f">いつから<input type="date" id="fFrom"></label><label class="f">いつまで<input type="date" id="fTo"></label></div>
+  <div class="kpi" id="kpi"></div>
+  <div class="scroll"><table class="sum" id="sum"></table></div>
+  <p class="note">工程ごとに、1回あたりの平均時間と、数量を入れた記録からは数量1あたりの時間を出しています。手作業と機械まかせは分けて数えます。同じ工程が3回以上たまると目安として使えます。</p>
+</section>
+
+<style>
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:center}
+.sl .nm{font-size:16px}
+.sl .ac{display:flex;gap:4px}
+.sl .ac button{min-width:44px;min-height:44px;border:1px solid var(--rule);background:var(--paper);border-radius:8px}
+</style>
+<section class="view" id="v-botan">
+  <div class="box" style="display:grid;gap:10px">
+    <h2>工程ボタンを追加</h2>
+    <label class="f">工程名<input id="nName" placeholder="例：サベイング" autocomplete="off"></label>
+    <div class="two"><label class="f">よく使う単位<select id="nUnit"></select></label><label class="f chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="nMac">機械まかせ</label></div>
+    <button class="btn pri" id="nAdd">追加する</button>
+  </div>
+  <div id="sList"></div>
+  <div class="bar"><button class="btn" id="sReset">はじめの一覧に戻す</button></div>
+  <p class="note">↑↓で記録画面のボタンの並び順を変えられます。名前を変えるときは、これまでの記録の名前もまとめて変えるかを選べます。</p>
+</section>
+
+<section class="view" id="v-kakidashi">
+  <div class="box" style="display:grid;gap:10px">
+    <h2>記録する人</h2>
+    <p class="note" style="margin:0">ここに入れた名前が、書き出すCSVの各行とファイル名に入ります。記録を集める人に送るときに、誰の記録かがわかります。</p>
+    <div class="two"><label class="f">技工所名<input id="pLab" autocomplete="organization" placeholder="例：〇〇歯科技工所"></label><label class="f">お名前<input id="pName" autocomplete="name" placeholder="例：山田 太郎"></label></div>
+    <p class="note" id="pSt" style="margin:0"></p>
+  </div>
+  <div class="box" style="display:grid;gap:10px">
+    <h2>CSVで書き出す</h2>
+    <div class="two"><label class="f">いつから<input type="date" id="eFrom"></label><label class="f">いつまで<input type="date" id="eTo"></label></div>
+    <button class="btn pri" id="csvLogs">記録をCSVで書き出す</button>
+    <button class="btn" id="csvSum">工程ごとの集計をCSVで書き出す</button>
+    <p class="note" style="margin:0">Excel・Googleスプレッドシートでそのまま開けます。期間を空欄にすると、すべての記録が対象です。</p>
+  </div>
+  <div class="box" style="display:grid;gap:10px">
+    <h2>バックアップと引っ越し</h2>
+    <p class="note" style="margin:0">記録はこの端末のこのブラウザの中に保存されています。別の端末で続けるときや、念のための控えには、バックアップを書き出して、移した先で読み込んでください。</p>
+    <button class="btn" id="bkSave">バックアップを書き出す</button>
+    <label class="btn" for="bkFile" style="text-align:center;display:flex;align-items:center;justify-content:center">バックアップを読み込む</label>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  </div>
+  <div id="outBox"></div>
+  <div class="box">
+    <h2>すべて消す</h2>
+    <p class="note" style="margin:0 0 8px">この端末に保存された記録と工程ボタンの設定をすべて消します。元に戻せません。</p>
+    <button class="btn warn" id="wipe">すべての記録を消す</button>
+  </div>
+  <p class="note" id="xSt"></p>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow-y:auto;padding:24px 12px}
+.ov.on{display:flex}
+.dlg{background:var(--paper);border-radius:12px;padding:18px;width:100%;max-width:520px;display:grid;gap:10px}
+.dlg h2{margin:0;font-size:18px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts .sp{flex:1}
+.err{color:var(--red);font-size:13px;margin:0;min-height:1em}
+</style>
+<div class="ov" id="ovE"><div class="dlg">
+  <h2>記録を直す</h2>
+  <label class="f">工程<input id="eStep" autocomplete="off"></label>
+  <div class="two"><label class="f">数量<input type="number" id="eQty" min="0" max="999" inputmode="numeric"></label><label class="f">単位<select id="eUnit"></select></label></div>
+  <label class="f">日付<input type="date" id="eDate"></label>
+  <div class="two"><label class="f">開始（例 9:05）<input id="eS" inputmode="decimal" autocomplete="off" placeholder="9:05"></label><label class="f">終了（空欄＝作業中）<input id="eE" inputmode="decimal" autocomplete="off" placeholder="10:30"></label></div>
+  <label class="f chk"><input type="checkbox" id="eMac">機械まかせ</label>
+  <label class="f">メモ<input id="eMemo" placeholder="例：欠損が大きく時間がかかった"></label>
+  <p class="err" id="eErr"></p>
+  <div class="acts"><button class="btn warn" id="eDel">削除</button><span class="sp"></span><button class="btn" id="eCancel">閉じる</button><button class="btn pri" id="eSave">保存</button></div>
+</div></div>
+
+<div class="ov" id="ovR"><div class="dlg">
+  <h2>工程ボタンを直す</h2>
+  <label class="f">工程名<input id="rName" autocomplete="off"></label>
+  <div class="two"><label class="f">よく使う単位<select id="rUnit"></select></label><label class="f chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="rMac">機械まかせ</label></div>
+  <label class="f chk" id="rAllW"><input type="checkbox" id="rAll" checked>これまでの記録の名前も変える（<span id="rCnt"></span>件）</label>
+  <p class="err" id="rErr"></p>
+  <div class="acts"><button class="btn warn" id="rDel">ボタンを消す</button><span class="sp"></span><button class="btn" id="rCancel">閉じる</button><button class="btn pri" id="rSave">保存</button></div>
+</div></div>
+
+<script>
+var __defProp = Object.defineProperty;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+{
+  let load2 = function() {
+    try {
+      const r = localStorage.getItem(KEY);
+      if (r) {
+        const d = JSON.parse(r);
+        if (d && Array.isArray(d.logs)) S = { logs: d.logs, steps: Array.isArray(d.steps) ? d.steps : DEF_STEPS.map((x) => __spreadValues({}, x)), profile: { lab: String((d.profile || {}).lab || ""), name: String((d.profile || {}).name || "") } };
+      }
+    } catch (e) {
+      canStore = false;
+    }
+  }, save2 = function() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+      return true;
+    } catch (e) {
+      canStore = false;
+      renderWarn2();
+      return false;
+    }
+  }, renderWarn2 = function() {
+    $("#noStore").innerHTML = canStore ? "" : '<div class="warnbox">このブラウザでは記録を保存できません（プライベートブラウズなど）。閉じると記録が消えるので、こまめに「書き出し」からCSVかバックアップを保存してください。</div>';
+  }, stepNames2 = function() {
+    const known = S.steps.map((s) => s.n), fq = {};
+    S.logs.forEach((l) => {
+      if (!known.includes(l.step)) fq[l.step] = (fq[l.step] || 0) + 1;
+    });
+    return [...known, ...Object.keys(fq).sort((a, b) => fq[b] - fq[a])];
+  }, fillChips2 = function() {
+    const q = $("#tStep").value.trim(), xs = stepNames2().filter((n) => !ui.typing || !q || n.includes(q));
+    const html = xs.map((n) => {
+      const s = S.steps.find((x) => x.n === n);
+      return `<button type="button" data-chip="${esc(n)}" class="${n === q ? "on" : ""}${s && s.m ? " mac" : ""}">${esc(n)}</button>`;
+    }).join("") || '<span class="note">新しい工程として記録されます</span>';
+    if (html !== ui.chipH) {
+      ui.chipH = html;
+      $("#tChips").innerHTML = html;
+    }
+  }, renderKiroku2 = function() {
+    renderWarn2();
+    const run = S.logs.filter((l) => !l.end).sort((a, b) => a.start - b.start);
+    $("#runs").innerHTML = run.map((l) => `<div class="run${l.machine ? " mac" : ""}"><div><div class="el hw" data-el="${l.start}">${fmtEl(Date.now() - l.start)}</div><div><b>${esc(l.step)}</b>${l.machine ? ' <span class="tag b">機械まかせ</span>' : ""}</div><div class="w">${esc(qtyStr(l))}${hm(l.start)}から</div></div><button class="btn pri" data-end="${esc(l.id)}">終了</button></div>`).join("");
+    fillChips2();
+    const ds = ymd(ui.td);
+    $("#tDay").textContent = md(ds) + (ds === ymd(today()) ? " 今日" : "");
+    const day = S.logs.filter((l) => l.date === ds).sort((a, b) => a.start - b.start);
+    $("#tList").innerHTML = day.map((l) => `<div class="it2" data-edit="${esc(l.id)}"><span class="tt">${hm(l.start)}〜${l.end ? hm(l.end) : "作業中"}</span><span><span class="s2">${esc(l.step)}</span>${l.machine ? ' <span class="tag b">機械</span>' : ""}${l.qty ? '<span class="m2"> ' + esc(qtyStr(l)) + "</span>" : ""}${l.memo ? '<br><span class="m2">' + esc(l.memo) + "</span>" : ""}</span><span class="mn hw">${fmtMin(mins(l))}</span></div>`).join("") || '<div class="empty">この日の記録はまだありません</div>';
+    const hand = day.filter((l) => !l.machine).reduce((s, l) => s + mins(l), 0), mac = day.filter((l) => l.machine).reduce((s, l) => s + mins(l), 0);
+    $("#tSum").textContent = day.length ? `この日の合計：手作業 ${fmtMin(hand)}${mac ? "／機械まかせ " + fmtMin(mac) : ""}` : "";
+  }, openEdit2 = function(id) {
+    const l = S.logs.find((x) => x.id === id);
+    if (!l) return;
+    ui.eId = id;
+    eArm = false;
+    $("#eDel").textContent = "削除";
+    $("#eErr").textContent = "";
+    $("#eStep").value = l.step;
+    $("#eQty").value = l.qty || "";
+    $("#eUnit").value = l.unit || "歯";
+    $("#eDate").value = l.date;
+    $("#eS").value = hm(l.start);
+    $("#eE").value = l.end ? hm(l.end) : "";
+    $("#eMac").checked = !!l.machine;
+    $("#eMemo").value = l.memo || "";
+    $("#ovE").classList.add("on");
+  }, inRange2 = function(l, a, b) {
+    return (!a || l.date >= a) && (!b || l.date <= b);
+  }, stats2 = function(a, b) {
+    const L = S.logs.filter((l) => l.end && l.end > l.start && inRange2(l, a, b));
+    const by = {};
+    L.forEach((l) => {
+      const k = l.step + (l.machine ? "|m" : "");
+      const g = by[k] || (by[k] = { step: l.step, mac: !!l.machine, ms: [], qm: 0, qn: 0, unit: "" });
+      const m = mins(l);
+      g.ms.push(m);
+      if (l.qty > 0) {
+        g.qm += m;
+        g.qn += l.qty;
+        g.unit = l.unit || g.unit;
+      }
+    });
+    return { L, rows: Object.values(by).sort((x, y) => x.mac - y.mac || y.ms.length - x.ms.length) };
+  }, renderShukei2 = function() {
+    const { L, rows } = stats2($("#fFrom").value, $("#fTo").value);
+    const dh = {};
+    L.filter((l) => !l.machine).forEach((l) => dh[l.date] = (dh[l.date] || 0) + mins(l));
+    const dd = Object.values(dh);
+    const hands = L.filter((l) => !l.machine).map(mins), u60 = hands.length ? Math.round(hands.filter((x) => x <= 60).length / hands.length * 100) : 0;
+    $("#kpi").innerHTML = `<div><b>${rows.length}</b>工程の種類</div><div><b>${L.length}</b>記録した回数</div><div><b>${dd.length ? fmtMin(avg(dd)) : "—"}</b>1日の手作業（平均）</div><div><b>${hands.length ? fmtMin(med(hands)) : "—"}</b>工程1回の長さ（中央値）・60分以内 ${u60}%</div>`;
+    $("#sum").innerHTML = rows.length ? `<thead><tr><th>工程</th><th>回数</th><th>1回あたり</th><th>数量1あたり</th><th>最短〜最長</th></tr></thead><tbody>${rows.map((g) => `<tr><td>${esc(g.step)}${g.mac ? ' <span class="tag b">機械</span>' : ""}${g.ms.length < 3 ? ' <span class="tag">記録が少ない</span>' : ""}</td><td class="n">${g.ms.length}</td><td class="n">${fmtMin(avg(g.ms))}</td><td class="n">${g.qn ? fmtMin(g.qm / g.qn) + "／" + esc(g.unit || "個") : "—"}</td><td>${fmtMin(Math.min(...g.ms))}〜${fmtMin(Math.max(...g.ms))}</td></tr>`).join("")}</tbody>` : '<tr><td class="empty">まだ記録がありません。「記録」で工程の開始と終了を押すと、ここに工程ごとの時間が出ます。</td></tr>';
+  }, renderBotan2 = function() {
+    const cnt = {};
+    S.logs.forEach((l) => cnt[l.step] = (cnt[l.step] || 0) + 1);
+    $("#sList").innerHTML = S.steps.map((s, i) => `<div class="sl"><div><span class="nm">${esc(s.n)}</span> ${s.m ? '<span class="tag b">機械まかせ</span>' : ""} <span class="note">単位：${esc(s.u || "—")}・記録${cnt[s.n] || 0}件</span></div><div class="ac"><button data-up="${i}" aria-label="上へ"${i ? "" : " disabled"}>↑</button><button data-dn="${i}" aria-label="下へ"${i < S.steps.length - 1 ? "" : " disabled"}>↓</button><button data-rn="${i}" aria-label="直す">直す</button></div></div>`).join("") || '<div class="empty">工程ボタンがありません。上から追加してください。</div>';
+  }, openRn2 = function(i) {
+    const s = S.steps[i];
+    ui.rI = i;
+    rArm = false;
+    $("#rDel").textContent = "ボタンを消す";
+    $("#rErr").textContent = "";
+    $("#rName").value = s.n;
+    $("#rUnit").value = s.u || "歯";
+    $("#rMac").checked = !!s.m;
+    const c = S.logs.filter((l) => l.step === s.n).length;
+    $("#rCnt").textContent = c;
+    $("#rAllW").hidden = !c;
+    $("#ovR").classList.add("on");
+  }, needName2 = function() {
+    if (prof().lab || prof().name || noNameArm) {
+      noNameArm = false;
+      return false;
+    }
+    noNameArm = true;
+    $("#xSt").textContent = "技工所名・お名前が空欄です。記録を集める人に送る場合は、上の欄に入れてください。自分用ならもう一度押すと書き出します。";
+    $("#pLab").focus();
+    return true;
+  }, showOut2 = function(name, text) {
+    $("#outBox").innerHTML = `<div class="box" style="display:grid;gap:8px"><h2>${esc(name)}</h2><p class="note" style="margin:0">ファイルとして保存できなかったので、中身を表示しています。「コピー」を押して、メモ帳やスプレッドシートに貼り付けてください。</p><textarea readonly rows="8" style="width:100%;font-size:13px;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)"></textarea><button class="btn" id="cpy">コピー</button></div>`;
+    $("#outBox textarea").value = text;
+    $("#cpy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        $("#cpy").textContent = "コピーしました";
+      } catch (e) {
+        $("#outBox textarea").select();
+        $("#cpy").textContent = "選択しました。長押しでコピーしてください";
+      }
+    };
+  }, render2 = function() {
+    const v = view();
+    VIEWS.forEach((x) => $("#v-" + x).classList.toggle("on", x === v));
+    $$("#tabs a").forEach((a) => {
+      if (a.hash === "#" + v) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    $("#st").textContent = canStore ? `記録${S.logs.length}件・この端末に保存` : "保存できません";
+    if (v === "kakidashi") fillProf();
+    if (v === "kiroku") renderKiroku2();
+    if (v === "shukei") renderShukei2();
+    if (v === "botan") renderBotan2();
+  };
+  var load = load2, save = save2, renderWarn = renderWarn2, stepNames = stepNames2, fillChips = fillChips2, renderKiroku = renderKiroku2, openEdit = openEdit2, inRange = inRange2, stats = stats2, renderShukei = renderShukei2, renderBotan = renderBotan2, openRn = openRn2, needName = needName2, showOut = showOut2, render = render2;
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const pdate = (s) => {
+    const [y, m, d] = String(s).split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const addD = (d, n) => {
+    const x = new Date(d);
+    x.setDate(x.getDate() + n);
+    return x;
+  };
+  const today = () => {
+    const d = /* @__PURE__ */ new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  };
+  const WK = "日月火水木金土", md = (s) => {
+    const d = pdate(s);
+    return d.getMonth() + 1 + "/" + d.getDate() + "(" + WK[d.getDay()] + ")";
+  };
+  const hm = (ms) => {
+    const d = new Date(ms);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  };
+  const UNITS = ["歯", "本", "床", "顎", "人分", "個"];
+  const DEF_STEPS = [["模型製作", "個", 0], ["咬合器装着", "人分", 0], ["サベイング", "歯", 0], ["ブロックアウト", "歯", 0], ["ワックスアップ", "本", 0], ["ワックスアップ埋没", "本", 0], ["鋳造", "本", 0], ["掘り出し", "本", 0], ["研磨仕上げ", "本", 0], ["設計(CAD)", "本", 0], ["基礎床製作", "床", 0], ["咬合堤製作", "床", 0], ["人工歯排列", "歯", 0], ["歯肉形成", "床", 0], ["義歯埋没", "床", 0], ["レジン填入", "床", 0], ["重合", "床", 1], ["割り出し", "床", 0], ["義歯研磨", "床", 0], ["トレー製作", "個", 0], ["修理", "床", 0]].map(([n, u, m]) => ({ n, u, m: !!m }));
+  const KEY = "giko-kotei-kiroku-v1";
+  let S = { logs: [], steps: DEF_STEPS.map((x) => __spreadValues({}, x)), profile: { lab: "", name: "" } }, canStore = true;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  addEventListener("storage", (e) => {
+    if (e.key === KEY) {
+      load2();
+      render2();
+    }
+  });
+  const mins = (l) => Math.max(0, ((l.end || Date.now()) - l.start) / 6e4);
+  const fmtMin = (m) => {
+    m = Math.round(m);
+    return m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? m % 60 + "分" : "") : m + "分";
+  };
+  const fmtEl = (ms) => {
+    const s = Math.max(0, Math.floor(ms / 1e3)), H = Math.floor(s / 3600), M = Math.floor(s % 3600 / 60), x = s % 60;
+    return (H ? H + ":" + pad(M) : M) + ":" + pad(x);
+  };
+  const qtyStr = (l) => l.qty ? `（${l.qty}${l.unit || ""}）` : "";
+  const ui = { td: today() };
+  const unitOpts = (sel) => UNITS.map((u) => `<option${u === sel ? " selected" : ""}>${u}</option>`).join("");
+  $("#tUnit").innerHTML = unitOpts("歯");
+  $("#nUnit").innerHTML = unitOpts("歯");
+  $("#eUnit").innerHTML = unitOpts("歯");
+  $("#rUnit").innerHTML = unitOpts("歯");
+  $("#tStep").oninput = () => {
+    ui.typing = true;
+    fillChips2();
+  };
+  $("#tClr").onclick = () => {
+    $("#tStep").value = "";
+    $("#tQty").value = "";
+    $("#tMac").checked = false;
+    $("#tUnit").value = "歯";
+    ui.typing = false;
+    fillChips2();
+  };
+  $("#tGo").onclick = () => {
+    const step = $("#tStep").value.trim();
+    if (!step) {
+      $("#tStep").focus();
+      $("#tStep").placeholder = "工程を選ぶか入力してください";
+      return;
+    }
+    const mac = $("#tMac").checked, now = Date.now(), q = parseInt($("#tQty").value);
+    if (!mac) S.logs.forEach((l) => {
+      if (!l.end && !l.machine) l.end = now;
+    });
+    S.logs.push({ id: uid(), date: ymd(today()), step, qty: isNaN(q) ? 0 : q, unit: isNaN(q) ? "" : $("#tUnit").value, start: now, end: null, machine: mac, memo: "" });
+    if (!S.steps.some((s) => s.n === step)) S.steps.push({ n: step, u: isNaN(q) ? "歯" : $("#tUnit").value, m: mac });
+    save2();
+    $("#tStep").value = "";
+    $("#tQty").value = "";
+    $("#tMac").checked = false;
+    $("#tUnit").value = "歯";
+    ui.td = today();
+    render2();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  setInterval(() => $$("[data-el]").forEach((e) => e.textContent = fmtEl(Date.now() - +e.dataset.el)), 1e3);
+  const ptime = (v) => {
+    v = String(v || "").trim().replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 65248));
+    if (!v) return "";
+    let H, M;
+    const m = v.match(/^(\d{1,2})\s*[:：.．時]\s*(\d{1,2})?\s*分?$/);
+    if (m) {
+      H = +m[1];
+      M = +(m[2] || 0);
+    } else if (/^\d{1,4}$/.test(v)) {
+      if (v.length <= 2) {
+        H = +v;
+        M = 0;
+      } else {
+        H = +v.slice(0, -2);
+        M = +v.slice(-2);
+      }
+    } else return null;
+    return H < 24 && M < 60 ? pad(H) + ":" + pad(M) : null;
+  };
+  const tmin = (s) => {
+    const [h, m] = s.split(":").map(Number);
+    return h * 60 + m;
+  };
+  let eArm = false;
+  const closeE = () => $("#ovE").classList.remove("on");
+  $("#eCancel").onclick = closeE;
+  $("#ovE").onclick = (e) => {
+    if (e.target.id === "ovE") closeE();
+  };
+  $("#eDel").onclick = () => {
+    if (!eArm) {
+      eArm = true;
+      $("#eDel").textContent = "本当に削除";
+      return;
+    }
+    S.logs = S.logs.filter((l) => l.id !== ui.eId);
+    save2();
+    closeE();
+    render2();
+  };
+  $("#eSave").onclick = () => {
+    const l = S.logs.find((x) => x.id === ui.eId);
+    if (!l) return closeE();
+    const d = $("#eDate").value, ts = ptime($("#eS").value), te = ptime($("#eE").value);
+    if (!d || !ts) {
+      $("#eErr").textContent = "開始の時刻を「9:05」のように入れてください";
+      $("#eS").focus();
+      return;
+    }
+    if (te === null) {
+      $("#eErr").textContent = "終了の時刻を「10:30」のように入れるか、空欄にしてください";
+      $("#eE").focus();
+      return;
+    }
+    const at = (t) => pdate(d).getTime() + tmin(t) * 6e4;
+    let s = at(ts), en = te ? at(te) : null;
+    if (en != null && en < s) en += 864e5;
+    const q = parseInt($("#eQty").value);
+    Object.assign(l, { step: $("#eStep").value.trim() || "（工程名なし）", date: d, start: s, end: en, machine: $("#eMac").checked, qty: isNaN(q) ? 0 : q, unit: isNaN(q) ? "" : $("#eUnit").value, memo: $("#eMemo").value.trim() });
+    save2();
+    closeE();
+    render2();
+  };
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const med = (a) => {
+    const s = [...a].sort((x, y) => x - y);
+    return s.length ? s[Math.floor(s.length / 2)] : 0;
+  };
+  $("#fFrom").onchange = $("#fTo").onchange = render2;
+  $("#nAdd").onclick = () => {
+    const n = $("#nName").value.trim();
+    if (!n) {
+      $("#nName").focus();
+      return;
+    }
+    if (S.steps.some((s) => s.n === n)) {
+      $("#nName").select();
+      return;
+    }
+    S.steps.push({ n, u: $("#nUnit").value, m: $("#nMac").checked });
+    save2();
+    $("#nName").value = "";
+    $("#nMac").checked = false;
+    render2();
+  };
+  let rArm = false;
+  const closeR = () => $("#ovR").classList.remove("on");
+  $("#rCancel").onclick = closeR;
+  $("#ovR").onclick = (e) => {
+    if (e.target.id === "ovR") closeR();
+  };
+  $("#rSave").onclick = () => {
+    const s = S.steps[ui.rI], n = $("#rName").value.trim();
+    if (!n) {
+      $("#rName").focus();
+      return;
+    }
+    if (n !== s.n && S.steps.some((x) => x.n === n)) {
+      $("#rErr").textContent = "同じ名前のボタンがすでにあります";
+      return;
+    }
+    if (n !== s.n && $("#rAll").checked) S.logs.forEach((l) => {
+      if (l.step === s.n) l.step = n;
+    });
+    Object.assign(s, { n, u: $("#rUnit").value, m: $("#rMac").checked });
+    save2();
+    closeR();
+    render2();
+  };
+  $("#rDel").onclick = () => {
+    if (!rArm) {
+      rArm = true;
+      $("#rDel").textContent = "本当に消す（記録は残ります）";
+      return;
+    }
+    S.steps.splice(ui.rI, 1);
+    save2();
+    closeR();
+    render2();
+  };
+  let resetArm = false;
+  $("#sReset").onclick = () => {
+    if (!resetArm) {
+      resetArm = true;
+      $("#sReset").textContent = "本当に戻す（記録は残ります）";
+      return;
+    }
+    resetArm = false;
+    $("#sReset").textContent = "はじめの一覧に戻す";
+    S.steps = DEF_STEPS.map((x) => __spreadValues({}, x));
+    save2();
+    render2();
+  };
+  const prof = () => S.profile || (S.profile = { lab: "", name: "" });
+  const fillProf = () => {
+    if (document.activeElement !== $("#pLab")) $("#pLab").value = prof().lab;
+    if (document.activeElement !== $("#pName")) $("#pName").value = prof().name;
+  };
+  let pT;
+  ["#pLab", "#pName"].forEach((s) => $(s).oninput = () => {
+    clearTimeout(pT);
+    pT = setTimeout(() => {
+      prof().lab = $("#pLab").value.trim();
+      prof().name = $("#pName").value.trim();
+      if (save2()) $("#pSt").textContent = "保存しました";
+    }, 400);
+  });
+  const fileTag = () => [prof().lab, prof().name].filter(Boolean).join("_").replace(/[\\/:*?"<>|\s]+/g, "");
+  let noNameArm = false;
+  let dl = null;
+  const csvCell = (v) => {
+    v = String(v != null ? v : "");
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  };
+  const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  async function giveFile(name, text, type) {
+    $("#outBox").innerHTML = "";
+    $("#xSt").textContent = "";
+    if (dl) {
+      try {
+        await dl.save({ filename: name, data: text });
+        $("#xSt").textContent = name + " を保存しました";
+        return;
+      } catch (e) {
+        if (e && e.code === "declined") {
+          $("#xSt").textContent = "保存を取りやめました";
+          return;
+        }
+        if (e && e.code === "rate_limited") {
+          $("#xSt").textContent = "少し待ってからもう一度押してください";
+          return;
+        }
+      }
+    }
+    if (!window.claude) {
+      try {
+        const u = URL.createObjectURL(new Blob([text], { type }));
+        const a = document.createElement("a");
+        a.href = u;
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 4e3);
+        $("#xSt").textContent = name + " を保存しました";
+        return;
+      } catch (e) {
+      }
+    }
+    showOut2(name, text);
+  }
+  const stamp = () => {
+    const d = /* @__PURE__ */ new Date();
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  };
+  $("#csvLogs").onclick = () => {
+    if (needName2()) return;
+    const a = $("#eFrom").value, b = $("#eTo").value;
+    const L = S.logs.filter((l) => inRange2(l, a, b)).sort((x, y) => x.start - y.start);
+    if (!L.length) {
+      $("#xSt").textContent = "この期間の記録はありません";
+      return;
+    }
+    const P = prof(), tg = fileTag();
+    giveFile(`工程記録_${tg ? tg + "_" : ""}${stamp()}.csv`, toCsv([["技工所名", "氏名", "日付", "開始", "終了", "時間(分)", "工程", "数量", "単位", "機械まかせ", "メモ"], ...L.map((l) => [P.lab, P.name, l.date, hm(l.start), l.end ? hm(l.end) : "", l.end ? Math.round(mins(l)) : "", l.step, l.qty || "", l.qty ? l.unit : "", l.machine ? "はい" : "", l.memo || ""])]), "text/csv");
+  };
+  $("#csvSum").onclick = () => {
+    if (needName2()) return;
+    const { rows } = stats2($("#eFrom").value, $("#eTo").value);
+    if (!rows.length) {
+      $("#xSt").textContent = "この期間の記録はありません";
+      return;
+    }
+    const P = prof(), tg = fileTag();
+    giveFile(`工程集計_${tg ? tg + "_" : ""}${stamp()}.csv`, toCsv([["技工所名", "氏名", "工程", "機械まかせ", "回数", "1回あたり平均(分)", "中央値(分)", "最短(分)", "最長(分)", "数量1あたり(分)", "単位"], ...rows.map((g) => [P.lab, P.name, g.step, g.mac ? "はい" : "", g.ms.length, Math.round(avg(g.ms)), Math.round(med(g.ms)), Math.round(Math.min(...g.ms)), Math.round(Math.max(...g.ms)), g.qn ? Math.round(g.qm / g.qn * 10) / 10 : "", g.qn ? g.unit : ""])]), "text/csv");
+  };
+  $("#bkSave").onclick = () => giveFile(`工程記録_バックアップ_${stamp()}.json`, JSON.stringify(__spreadValues({ app: "giko-kotei-kiroku", v: 1 }, S)), "application/json");
+  $("#bkFile").onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || !Array.isArray(d.logs)) throw 0;
+      const ids = new Set(S.logs.map((l) => l.id));
+      let n = 0;
+      d.logs.forEach((l) => {
+        if (l && l.id && typeof l.start === "number" && typeof l.step === "string" && !ids.has(l.id)) {
+          S.logs.push({ id: String(l.id), date: String(l.date || ymd(new Date(l.start))), step: l.step, qty: +l.qty || 0, unit: String(l.unit || ""), start: l.start, end: typeof l.end === "number" ? l.end : null, machine: !!l.machine, memo: String(l.memo || "") });
+          n++;
+        }
+      });
+      if (d.profile && !prof().lab && !prof().name) {
+        prof().lab = String(d.profile.lab || "");
+        prof().name = String(d.profile.name || "");
+      }
+      (Array.isArray(d.steps) ? d.steps : []).forEach((s) => {
+        if (s && typeof s.n === "string" && !S.steps.some((x) => x.n === s.n)) S.steps.push({ n: s.n, u: String(s.u || ""), m: !!s.m });
+      });
+      save2();
+      render2();
+      $("#xSt").textContent = `バックアップから${n}件の記録を読み込みました（同じ記録は重ねません）`;
+    } catch (err) {
+      $("#xSt").textContent = "読み込めませんでした。このアプリで書き出したバックアップ（.json）を選んでください";
+    }
+  };
+  let wipeArm = false;
+  $("#wipe").onclick = () => {
+    if (!wipeArm) {
+      wipeArm = true;
+      $("#wipe").textContent = "本当にすべて消す";
+      return;
+    }
+    wipeArm = false;
+    $("#wipe").textContent = "すべての記録を消す";
+    S = { logs: [], steps: DEF_STEPS.map((x) => __spreadValues({}, x)), profile: { lab: "", name: "" } };
+    save2();
+    render2();
+    $("#xSt").textContent = "すべて消しました";
+  };
+  document.addEventListener("click", (e) => {
+    const en = e.target.closest("[data-end]");
+    if (en) {
+      const l = S.logs.find((x) => x.id === en.dataset.end);
+      if (l) {
+        l.end = Date.now();
+        save2();
+        render2();
+      }
+      return;
+    }
+    const ed = e.target.closest("[data-edit]");
+    if (ed) {
+      openEdit2(ed.dataset.edit);
+      return;
+    }
+    const ch = e.target.closest("[data-chip]");
+    if (ch) {
+      const n = ch.dataset.chip, s = S.steps.find((x) => x.n === n);
+      $("#tStep").value = n;
+      ui.typing = false;
+      if (s) {
+        $("#tMac").checked = !!s.m;
+        if (s.u) $("#tUnit").value = s.u;
+      }
+      fillChips2();
+      return;
+    }
+    const td = e.target.closest("[data-td]");
+    if (td) {
+      const n = +td.dataset.td;
+      ui.td = n ? addD(ui.td, n) : today();
+      render2();
+      return;
+    }
+    const up = e.target.closest("[data-up]");
+    if (up) {
+      const i = +up.dataset.up;
+      if (i > 0) {
+        [S.steps[i - 1], S.steps[i]] = [S.steps[i], S.steps[i - 1]];
+        save2();
+        render2();
+      }
+      return;
+    }
+    const dn = e.target.closest("[data-dn]");
+    if (dn) {
+      const i = +dn.dataset.dn;
+      if (i < S.steps.length - 1) {
+        [S.steps[i + 1], S.steps[i]] = [S.steps[i], S.steps[i + 1]];
+        save2();
+        render2();
+      }
+      return;
+    }
+    const rn = e.target.closest("[data-rn]");
+    if (rn) {
+      openRn2(+rn.dataset.rn);
+      return;
+    }
+  });
+  const VIEWS = ["kiroku", "shukei", "botan", "kakidashi"];
+  const view = () => {
+    const h = location.hash.slice(1);
+    return VIEWS.includes(h) ? h : "kiroku";
+  };
+  addEventListener("hashchange", render2);
+  load2();
+  render2();
+  (async () => {
+    const cl = window.claude;
+    if (cl && cl.use) {
+      dl = await cl.use("downloads").catch(() => null);
+    }
+  })();
+}
+</script>
+</body>
+</html>
