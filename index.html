@@ -10,12 +10,12 @@
 /* VOICE: 作業台の横に置くストップウォッチと記録帳。静かで実務的。
    IDEA: 罫線の記録用紙と、大きな経過時間の数字。
    PICTURE: 動いている工程のカードと、押しやすい工程ボタン。
-   COLOUR and TYPE: 紙の白、墨、手作業の緑、機械まかせの青。BIZ UDPゴシック＋数字は手書き風Klee One。
+   COLOUR and TYPE: 作業台の白、墨、手作業の緑、機械まかせの青。BIZ UDPゴシック＋数字は手書き風Klee One。
    LAYOUT: 上にタブ、1列の記録画面。スマホ片手で押せる大きさ。 */
-:root{color-scheme:light dark;--bg:#f6f5f0;--paper:#fffefa;--ink:#1d2024;--sub:#6a6d70;--rule:#dfe3e6;--green:#2b7a4b;--red:#c62f27;--redbg:#fdecea;--yel:#fff3c4;--yelink:#7a5a00;--blue:#2c5f9e;--bluebg:#e8f0fa}
+:root{color-scheme:light dark;--bg:#e9ecea;--paper:#ffffff;--ink:#1d2024;--sub:#6a6d70;--rule:#dfe3e6;--green:#2b7a4b;--red:#c62f27;--redbg:#fdecea;--yel:#fff3c4;--yelink:#7a5a00;--blue:#2c5f9e;--bluebg:#e8f0fa}
 @media (prefers-color-scheme:dark){:root{--bg:#191b1a;--paper:#222523;--ink:#e8e6df;--sub:#a3a39c;--rule:#353a37;--green:#6cc391;--red:#ff7a6e;--redbg:#3a2422;--yel:#4a4120;--yelink:#f3d77a;--blue:#8db6ec;--bluebg:#22303f}}
-:root[data-theme=light]{--bg:#f6f5f0;--paper:#fffefa;--ink:#1d2024;--sub:#6a6d70;--rule:#dfe3e6;--green:#2b7a4b;--red:#c62f27;--redbg:#fdecea;--yel:#fff3c4;--yelink:#7a5a00;--blue:#2c5f9e;--bluebg:#e8f0fa}:root[data-theme=dark]{--bg:#191b1a;--paper:#222523;--ink:#e8e6df;--sub:#a3a39c;--rule:#353a37;--green:#6cc391;--red:#ff7a6e;--redbg:#3a2422;--yel:#4a4120;--yelink:#f3d77a;--blue:#8db6ec;--bluebg:#22303f}
-@supports (color:light-dark(#000,#fff)){:root,:root[data-theme]{--bg:light-dark(#f6f5f0,#191b1a);--paper:light-dark(#fffefa,#222523);--ink:light-dark(#1d2024,#e8e6df);--sub:light-dark(#6a6d70,#a3a39c);--rule:light-dark(#dfe3e6,#353a37);--green:light-dark(#2b7a4b,#6cc391);--red:light-dark(#c62f27,#ff7a6e);--redbg:light-dark(#fdecea,#3a2422);--yel:light-dark(#fff3c4,#4a4120);--yelink:light-dark(#7a5a00,#f3d77a);--blue:light-dark(#2c5f9e,#8db6ec);--bluebg:light-dark(#e8f0fa,#22303f)}}
+:root[data-theme=light]{--bg:#e9ecea;--paper:#ffffff;--ink:#1d2024;--sub:#6a6d70;--rule:#dfe3e6;--green:#2b7a4b;--red:#c62f27;--redbg:#fdecea;--yel:#fff3c4;--yelink:#7a5a00;--blue:#2c5f9e;--bluebg:#e8f0fa}:root[data-theme=dark]{--bg:#191b1a;--paper:#222523;--ink:#e8e6df;--sub:#a3a39c;--rule:#353a37;--green:#6cc391;--red:#ff7a6e;--redbg:#3a2422;--yel:#4a4120;--yelink:#f3d77a;--blue:#8db6ec;--bluebg:#22303f}
+@supports (color:light-dark(#000,#fff)){:root,:root[data-theme]{--bg:light-dark(#e9ecea,#191b1a);--paper:light-dark(#ffffff,#222523);--ink:light-dark(#1d2024,#e8e6df);--sub:light-dark(#6a6d70,#a3a39c);--rule:light-dark(#dfe3e6,#353a37);--green:light-dark(#2b7a4b,#6cc391);--red:light-dark(#c62f27,#ff7a6e);--redbg:light-dark(#fdecea,#3a2422);--yel:light-dark(#fff3c4,#4a4120);--yelink:light-dark(#7a5a00,#f3d77a);--blue:light-dark(#2c5f9e,#8db6ec);--bluebg:light-dark(#e8f0fa,#22303f)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
@@ -56,7 +56,7 @@ main{padding:16px max(3vw,12px) 64px;max-width:760px;margin:0 auto}
 .warnbox{background:var(--yel);color:var(--yelink);padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:12px}
 </style>
 <header class="top">
-  <div class="brand"><h1>技工工程管理記録（香川県技版）</h1><span class="st">ver 1.4</span><a class="st" href="tsukaikata/" style="margin-left:auto;color:var(--blue)">使い方</a><span class="st" id="st"></span></div>
+  <div class="brand"><h1>技工工程管理記録（香川県技版）</h1><span class="st">ver 1.5</span><a class="st" href="tsukaikata/" style="margin-left:auto;color:var(--blue)">使い方</a><span class="st" id="st"></span></div>
   <nav class="tabs" id="tabs"><a href="#kiroku">記録</a><a href="#shukei">集計</a><a href="#botan">工程ボタン</a><a href="#kakidashi">書き出し</a></nav>
 </header>
 
@@ -73,12 +73,17 @@ main{padding:16px max(3vw,12px) 64px;max-width:760px;margin:0 auto}
 .go{width:100%;min-height:58px;font-size:19px;margin-top:4px}
 .it2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:9px 2px;border-bottom:1px solid var(--rule);align-items:center;cursor:pointer}
 .it2:hover{background:var(--bg)}
+.it2{border-left:4px solid var(--green);padding-left:10px}.it2.mac{border-left-color:var(--blue)}.it2.now{background:var(--paper)}
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;background:var(--paper);border-left:8px solid var(--rule);border-radius:6px;padding:12px 16px;margin-bottom:12px}
+.today .k{font-size:13px;color:var(--sub)}.today .v{font-size:26px;line-height:1.2;font-weight:700}.today .s{font-size:13px;color:var(--sub);text-align:right}
+@media(max-width:700px){.btn,.tabs a{min-height:48px}.f input,.f select{min-height:48px}.chips button{min-height:46px}}
 .it2 .tt{font-size:14px;white-space:nowrap}.it2 .mn{font-size:17px;white-space:nowrap;text-align:right}
 .it2 .s2{font-size:16px}.it2 .m2{font-size:13px;color:var(--sub)}
 .tday{font-size:17px}
 </style>
 <section class="view" id="v-kiroku">
   <div id="noStore"></div>
+  <div id="tToday"></div>
   <div id="runs"></div>
   <div class="box" style="display:grid;gap:10px">
     <label class="f">工程（ボタンを押すか入力。入力すると候補が絞られます）<span style="display:flex;gap:8px"><input id="tStep" placeholder="例：ワックスアップ" autocomplete="off" style="flex:1"><button type="button" class="btn" id="tClr" style="flex:none">× 選び直す</button></span></label>
@@ -252,8 +257,10 @@ var __spreadValues = (a, b) => {
     const ds = ymd(ui.td);
     $("#tDay").textContent = md(ds) + (ds === ymd(today()) ? " 今日" : "");
     const day = S.logs.filter((l) => l.date === ds).sort((a, b) => a.start - b.start);
-    $("#tList").innerHTML = day.map((l) => `<div class="it2" data-edit="${esc(l.id)}"><span class="tt">${hm(l.start)}〜${l.end ? hm(l.end) : "作業中"}</span><span><span class="s2">${esc(l.step)}</span>${l.machine ? ' <span class="tag b">機械</span>' : ""}${l.qty ? '<span class="m2"> ' + esc(qtyStr(l)) + "</span>" : ""}${l.memo ? '<br><span class="m2">' + esc(l.memo) + "</span>" : ""}</span><span class="mn hw">${fmtMin(mins(l))}</span></div>`).join("") || '<div class="empty">この日の記録はまだありません</div>';
+    $("#tList").innerHTML = day.map((l) => `<div class="it2${l.machine ? " mac" : ""}${l.end ? "" : " now"}" data-edit="${esc(l.id)}"><span class="tt">${hm(l.start)}〜${l.end ? hm(l.end) : "作業中"}</span><span><span class="s2">${esc(l.step)}</span>${l.machine ? ' <span class="tag b">機械</span>' : ""}${l.qty ? '<span class="m2"> ' + esc(qtyStr(l)) + "</span>" : ""}${l.memo ? '<br><span class="m2">' + esc(l.memo) + "</span>" : ""}</span><span class="mn hw">${fmtMin(mins(l))}</span></div>`).join("") || '<div class="empty">この日の記録はまだありません</div>';
     const hand = day.filter((l) => !l.machine).reduce((s, l) => s + mins(l), 0), mac = day.filter((l) => l.machine).reduce((s, l) => s + mins(l), 0);
+    const td = S.logs.filter((l) => l.date === ymd(today())), th = td.filter((l) => !l.machine).reduce((s, l) => s + mins(l), 0);
+    $("#tToday").innerHTML = run.length ? "" : `<div class="today"><div><div class="k">いま動いている工程はありません</div><div class="v hw">今日の手作業 ${th ? fmtMin(th) : "0分"}</div></div><div class="s">今日の記録<br><b style="font-size:20px;color:var(--ink)">${td.length}件</b></div></div>`;
     $("#tSum").textContent = day.length ? `この日の合計：手作業 ${fmtMin(hand)}${mac ? "／機械まかせ " + fmtMin(mac) : ""}` : "";
   }, openEdit2 = function(id) {
     const l = S.logs.find((x) => x.id === id);
